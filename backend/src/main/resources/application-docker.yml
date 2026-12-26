@@ -1,0 +1,4 @@
+# Docker Compose profile: Redis-backed rate limiting, dev seed data on, emails logged unless RESEND_API_KEY is set.
+app:
+  dev:
+    outbox: ${DEV_OUTBOX:true}

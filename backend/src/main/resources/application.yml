@@ -1,0 +1,128 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: ride-finder
+  profiles:
+    default: local
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/ridefinder}
+    username: ${DATABASE_USERNAME:ridefinder}
+    password: ${DATABASE_PASSWORD:ridefinder}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:15}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 3MB
+      max-request-size: 3MB
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  cache:
+    type: ${CACHE_TYPE:simple}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+  health:
+    redis:
+      enabled: ${REDIS_ENABLED:false}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  public-url: ${APP_PUBLIC_URL:http://localhost:5173}
+  cors-origins: ${APP_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  uploads-dir: ${APP_UPLOADS_DIR:./uploads}
+  security:
+    jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me-0123456789}
+    access-token-ttl: ${JWT_ACCESS_TTL:PT15M}
+    refresh-token-ttl: ${JWT_REFRESH_TTL:P14D}
+    refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:false}
+    refresh-cookie-same-site: ${REFRESH_COOKIE_SAMESITE:Strict}
+    allowed-email-domains: ${ALLOWED_EMAIL_DOMAINS:srmist.edu.in}
+    bootstrap-admin-emails: ${BOOTSTRAP_ADMIN_EMAILS:}
+  jobs:
+    enabled: ${JOBS_ENABLED:true}            # departure reminders and stale-ride expiry
+  rides:
+    expire-after: ${RIDE_EXPIRE_AFTER:PT6H}  # open/full rides close this long after departure
+    close-in-progress-after: ${RIDE_CLOSE_IN_PROGRESS_AFTER:PT12H}
+  rate-limit:
+    backend: ${RATE_LIMIT_BACKEND:memory}   # memory | redis
+    auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:20}
+    api-per-minute: ${RATE_LIMIT_API_PER_MINUTE:300}
+  email:
+    provider: ${EMAIL_PROVIDER:log}           # log | resend
+    from: ${EMAIL_FROM:Ride Finder <noreply@ridefinder.local>}
+    resend-api-key: ${RESEND_API_KEY:}
+  routing:
+    provider: ${ROUTING_PROVIDER:osrm}        # osrm | estimate
+    osrm-base-url: ${OSRM_BASE_URL:https://router.project-osrm.org}
+    timeout: ${ROUTING_TIMEOUT:PT4S}
+    estimate-circuity: 1.35
+    estimate-speed-kmh: 32
+  geocoding:
+    enabled: ${GEOCODING_ENABLED:true}
+    nominatim-base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
+    user-agent: ${GEOCODING_USER_AGENT:RideFinder/0.1 (development build)}
+  matching:
+    max-pickup-gap-m: 3000
+    max-dropoff-gap-m: 7000
+    min-coverage: 0.4
+    max-detour-m: 12000
+    candidate-limit: 40
+    routed-candidate-limit: 12
+    search-window-minutes: 240
+    weights:
+      route-overlap: 0.25
+      pickup: 0.15
+      dropoff: 0.15
+      detour: 0.10
+      timing: 0.15
+      reliability: 0.08
+      rating: 0.07
+      preference: 0.05
+  fares:
+    minimum-rider-contribution: 20
+  sharing:
+    default-ttl: PT12H
+    max-ttl: P2D
+  dev:
+    seed: ${DEV_SEED:true}
+    seed-password: ${DEV_SEED_PASSWORD:RideFinder@123}
+
+logging:
+  level:
+    com.ridefinder: INFO
+    org.hibernate.SQL: WARN

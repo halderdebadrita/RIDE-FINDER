@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Ink: deep navy, used for text, dark surfaces and primary buttons */
+  --color-ink-950: #060b16;
+  --color-ink-900: #0b1222;
+  --color-ink-800: #131c31;
+  --color-ink-700: #1e2942;
+  --color-ink-600: #34405c;
+  --color-ink-500: #59647d;
+  --color-ink-400: #8a93a8;
+  --color-ink-300: #b7bdca;
+
+  /* Paper: warm off-white surfaces */
+  --color-paper: #f6f3ec;
+  --color-paper-2: #eee9de;
+  --color-card: #fffdf9;
+  --color-line: #e3ddd0;
+
+  /* Signal: electric lime accent (use on dark surfaces or as a fill with ink text) */
+  --color-signal-300: #dcf98f;
+  --color-signal-400: #c8f25c;
+  --color-signal-500: #b2e036;
+  --color-signal-700: #4e6b06;
+
+  --color-danger: #d63c3c;
+  --color-danger-soft: #fbe7e5;
+  --color-warn: #b46a00;
+  --color-warn-soft: #fdf0d9;
+  --color-ok: #1f7a4a;
+  --color-ok-soft: #e1f3e8;
+  --color-info-soft: #e6ecfb;
+
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --shadow-card: 0 1px 0 rgb(11 18 34 / 0.04), 0 6px 24px -12px rgb(11 18 34 / 0.18);
+  --shadow-pop: 0 20px 50px -20px rgb(11 18 34 / 0.45);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper font-sans text-ink-900 antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink-900);
+    outline-offset: 2px;
+  }
+  .dark-surface :focus-visible {
+    outline-color: var(--color-signal-400);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-card shadow-[var(--shadow-card)];
+  }
+  .label {
+    @apply text-[13px] font-medium text-ink-600;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink-900 placeholder:text-ink-400
+      transition focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900/10 disabled:bg-paper-2;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium;
+  }
+}
+
+/* Leaflet tweaks to match the visual language */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #e9e5da;
+}
+.leaflet-control-attribution {
+  font-size: 10px;
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

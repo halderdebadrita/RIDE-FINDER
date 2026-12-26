@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: ${TEST_DATABASE_URL:jdbc:postgresql://localhost:5433/ridefinder_test}
+    username: ${TEST_DATABASE_USERNAME:ridefinder}
+    password: ${TEST_DATABASE_PASSWORD:ridefinder}
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+app:
+  jobs:
+    enabled: false     # scheduled jobs are driven directly by tests
+  routing:
+    provider: estimate   # deterministic, no network in tests
+  geocoding:
+    enabled: false
+  email:
+    provider: log
+  dev:
+    seed: false
+    outbox: true
+  rate-limit:
+    auth-per-minute: 10000
+    api-per-minute: 100000
+
+logging:
+  level:
+    com.ridefinder: WARN

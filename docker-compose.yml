@@ -1,0 +1,57 @@
+# Local full stack: PostGIS, Redis, backend and frontend.
+#   cp .env.example .env    (then edit JWT_SECRET)
+#   docker compose up --build
+# App: http://localhost:8081  ·  API docs: http://localhost:8080/swagger-ui.html
+name: ride-finder
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ridefinder
+      POSTGRES_USER: ${DATABASE_USERNAME:-ridefinder}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-ridefinder}
+    ports: ["5433:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/20-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d ridefinder"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    env_file: [.env]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DATABASE_URL: jdbc:postgresql://db:5432/ridefinder
+      REDIS_HOST: redis
+      REDIS_ENABLED: "true"
+      RATE_LIMIT_BACKEND: redis
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:8081}
+      APP_CORS_ORIGINS: ${APP_PUBLIC_URL:-http://localhost:8081}
+    ports: ["8080:8080"]
+    volumes: [uploads:/data/uploads]
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend: { condition: service_healthy }
+    ports: ["8081:80"]
+
+volumes:
+  db-data:
+  uploads:

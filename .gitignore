@@ -1,0 +1,28 @@
+# Local portable toolchain (JDK, Maven, PostgreSQL + data) - never commit
+.tools/
+
+# Backend
+backend/target/
+backend/uploads/
+*.class
+*.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

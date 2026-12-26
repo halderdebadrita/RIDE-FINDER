@@ -1,0 +1,11 @@
+# Local development without Docker: Redis is optional and disabled by default.
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+app:
+  dev:
+    # Exposes GET /api/v1/dev/outbox so locally "sent" emails (verification links) can be read. Never enable in prod.
+    outbox: true
